@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Calculadora de Descuentos</title>
+
+  <style>
+    :root {
+      --fondo: #07111f;
+      --tarjeta: #101c2e;
+      --tarjeta-2: #142238;
+      --borde: #263954;
+      --texto: #f8fafc;
+      --secundario: #9fb0c7;
+      --azul: #38bdf8;
+      --verde: #34d399;
+      --rojo: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--texto);
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 35%),
+        var(--fondo);
+    }
+
+    .contenedor {
+      width: min(100%, 850px);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(1.8rem, 7vw, 2.8rem);
+    }
+
+    .subtitulo {
+      margin: 0 0 22px;
+      color: var(--secundario);
+      line-height: 1.5;
+    }
+
+    .panel {
+      padding: 20px;
+      border: 1px solid var(--borde);
+      border-radius: 22px;
+      background: rgba(16, 28, 46, 0.94);
+      box-shadow: 0 20px 50px rgba(0,0,0,.28);
+    }
+
+    .campos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .92rem;
+      font-weight: 700;
+    }
+
+    .entrada {
+      position: relative;
+    }
+
+    .peso {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--secundario);
+      font-weight: 800;
+    }
+
+    input {
+      width: 100%;
+      min-height: 54px;
+      padding: 0 14px 0 34px;
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      outline: none;
+      color: var(--texto);
+      background: #091526;
+      font: inherit;
+      font-size: 1.05rem;
+    }
+
+    input:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 4px rgba(56,189,248,.12);
+    }
+
+    .titulo-descuento {
+      margin: 22px 0 10px;
+      font-weight: 800;
+    }
+
+    .porcentajes {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+    }
+
+    .porcentaje {
+      min-height: 46px;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      color: var(--texto);
+      background: #0b1728;
+      font-size: .96rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .porcentaje.activo {
+      color: #00121b;
+      border-color: var(--azul);
+      background: var(--azul);
+    }
+
+    .resultado {
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid rgba(52,211,153,.28);
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(52,211,153,.09), rgba(56,189,248,.04)),
+        var(--tarjeta-2);
+    }
+
+    .total-etiqueta {
+      color: var(--secundario);
+      font-size: .9rem;
+    }
+
+    .total {
+      margin: 5px 0 18px;
+      color: var(--verde);
+      font-size: clamp(2.4rem, 10vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -.04em;
+    }
+
+    .detalle {
+      display: grid;
+      gap: 10px;
+    }
+
+    .fila {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--borde);
+    }
+
+    .fila span:first-child {
+      color: var(--secundario);
+    }
+
+    .descuento {
+      color: var(--rojo);
+    }
+
+    .acciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button.accion {
+      min-height: 50px;
+      border: 0;
+      border-radius: 13px;
+      font: inherit;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .copiar {
+      color: #001018;
+      background: var(--azul);
+    }
+
+    .limpiar {
+      color: var(--texto);
+      border: 1px solid var(--borde) !important;
+      background: transparent;
+    }
+
+    .nota {
+      margin: 16px 0 0;
+      color: var(--secundario);
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 620px) {
+      .campos {
+        grid-template-columns: 1fr;
+      }
+
+      .porcentajes {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .acciones {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="contenedor">
+    <h1>Calculadora de descuentos</h1>
+    <p class="subtitulo">
+      Ingresa el valor del plan, suma los extras y selecciona el porcentaje de descuento.
+    </p>
+
+    <section class="panel">
+      <div class="campos">
+        <div>
+          <label for="plan">Valor del plan</label>
+          <div class="entrada">
+            <span class="peso">$</span>
+            <input id="plan" type="text" inputmode="numeric" placeholder="Ej: 24990">
+          </div>
+        </div>
+
+        <div>
+          <label for="extras">Extras o agregados</label>
+          <div class="entrada">
+            <span class="peso">$</span>
+            <input id="extras" type="text" inputmode="numeric" placeholder="Ej: 5990">
+          </div>
+        </div>
+      </div>
+
+      <p class="titulo-descuento">Selecciona el descuento</p>
+      <div id="porcentajes" class="porcentajes"></div>
+
+      <section class="resultado">
+        <span class="total-etiqueta">Total estimado en boleta</span>
+        <div id="total" class="total">$0</div>
+
+        <div class="detalle">
+          <div class="fila">
+            <span>Plan original</span>
+            <strong id="planOriginal">$0</strong>
+          </div>
+
+          <div class="fila">
+            <span>Descuento aplicado (<span id="porcentajeTexto">0%</span>)</span>
+            <strong id="montoDescuento" class="descuento">-$0</strong>
+          </div>
+
+          <div class="fila">
+            <span>Plan con descuento</span>
+            <strong id="planFinal">$0</strong>
+          </div>
+
+          <div class="fila">
+            <span>Extras sin descuento</span>
+            <strong id="extrasFinal">$0</strong>
+          </div>
+        </div>
+
+        <div class="acciones">
+          <button id="copiar" class="accion copiar" type="button">Copiar total</button>
+          <button id="limpiar" class="accion limpiar" type="button">Limpiar</button>
+        </div>
+
+        <p class="nota">
+          El cálculo se realiza completamente en este dispositivo. No guarda ni envía información.
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const planInput = document.getElementById("plan");
+    const extrasInput = document.getElementById("extras");
+    const porcentajesContenedor = document.getElementById("porcentajes");
+
+    const totalElemento = document.getElementById("total");
+    const planOriginalElemento = document.getElementById("planOriginal");
+    const montoDescuentoElemento = document.getElementById("montoDescuento");
+    const planFinalElemento = document.getElementById("planFinal");
+    const extrasFinalElemento = document.getElementById("extrasFinal");
+    const porcentajeTextoElemento = document.getElementById("porcentajeTexto");
+
+    let descuentoSeleccionado = 0;
+
+    const formatoCLP = new Intl.NumberFormat("es-CL", {
+      style: "currency",
+      currency: "CLP",
+      maximumFractionDigits: 0
+    });
+
+    function obtenerNumero(valor) {
+      const limpio = String(valor).replace(/\D/g, "");
+      return limpio === "" ? 0 : Number(limpio);
+    }
+
+    function formatearCampo(input) {
+      const numero = obtenerNumero(input.value);
+      input.value = numero === 0 ? "" : numero.toLocaleString("es-CL");
+    }
+
+    function calcular() {
+      const valorPlan = obtenerNumero(planInput.value);
+      const valorExtras = obtenerNumero(extrasInput.value);
+
+      const montoDescuento = Math.round(valorPlan * descuentoSeleccionado / 100);
+      const planConDescuento = valorPlan - montoDescuento;
+      const total = planConDescuento + valorExtras;
+
+      totalElemento.textContent = formatoCLP.format(total);
+      planOriginalElemento.textContent = formatoCLP.format(valorPlan);
+      montoDescuentoElemento.textContent = "-" + formatoCLP.format(montoDescuento);
+      planFinalElemento.textContent = formatoCLP.format(planConDescuento);
+      extrasFinalElemento.textContent = formatoCLP.format(valorExtras);
+      porcentajeTextoElemento.textContent = descuentoSeleccionado + "%";
+    }
+
+    function crearBotones() {
+      for (let porcentaje = 0; porcentaje <= 95; porcentaje += 5) {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "porcentaje";
+        boton.textContent = porcentaje + "%";
+        boton.dataset.porcentaje = porcentaje;
+
+        if (porcentaje === 0) {
+          boton.classList.add("activo");
+        }
+
+        boton.addEventListener("click", function () {
+          descuentoSeleccionado = Number(this.dataset.porcentaje);
+
+          document.querySelectorAll(".porcentaje").forEach(b => {
+            b.classList.remove("activo");
+          });
+
+          this.classList.add("activo");
+          calcular();
+        });
+
+        porcentajesContenedor.appendChild(boton);
+      }
+    }
+
+    planInput.addEventListener("input", calcular);
+    extrasInput.addEventListener("input", calcular);
+
+    planInput.addEventListener("blur", function () {
+      formatearCampo(this);
+      calcular();
+    });
+
+    extrasInput.addEventListener("blur", function () {
+      formatearCampo(this);
+      calcular();
+    });
+
+    document.getElementById("copiar").addEventListener("click", async function () {
+      const texto = totalElemento.textContent;
+
+      try {
+        await navigator.clipboard.writeText(texto);
+        this.textContent = "Total copiado";
+      } catch (error) {
+        window.prompt("Copia el total:", texto);
+      }
+
+      setTimeout(() => {
+        this.textContent = "Copiar total";
+      }, 1400);
+    });
+
+    document.getElementById("limpiar").addEventListener("click", function () {
+      planInput.value = "";
+      extrasInput.value = "";
+      descuentoSeleccionado = 0;
+
+      document.querySelectorAll(".porcentaje").forEach(b => {
+        b.classList.toggle("activo", Number(b.dataset.porcentaje) === 0);
+      });
+
+      calcular();
+      planInput.focus();
+    });
+
+    crearBotones();
+    calcular();
+  </script>
+</body>
+</html>
